@@ -1,0 +1,32 @@
+services:
+  db:
+    build: ./Database
+    environment:
+      MARIADB_DATABASE: student_db
+      MARIADB_USER: student_app
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  backend:
+    build: ./Backend
+    environment:
+      DB_URL: jdbc:mariadb://db:3306/student_db
+      DB_USERNAME: student_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./Frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+volumes:
+  mariadb_data:
