@@ -6,6 +6,20 @@ in MariaDB using Spring Data JPA. Nginx serves the built React app and forwards
 API requests to the backend. Docker Compose runs all three services and keeps
 database records in a named volume.
 
+## AWS deployment architecture
+
+![Student App architecture with an Ubuntu EC2 host and an Amazon RDS database](https://github.com/user-attachments/assets/a52ef8ae-38cb-4e81-be4c-c3826ce6745a)
+
+The browser loads the React frontend from Nginx on Ubuntu EC2. Nginx forwards `/api` requests to Spring Boot on the same instance. Spring Boot reads and writes student records in Amazon RDS for MariaDB.
+
+1. Launch an Ubuntu EC2 instance and create an RDS for MariaDB instance. Allow database connections from the EC2 security group.
+2. Connect to MariaDB from EC2. Create the `student_db` database, apply [the schema](Database/init.sql) with a setup account and grant the application user access to that database.
+3. In `Backend/`, install Java 17 and Maven. Set `DB_URL` to the RDS JDBC endpoint and supply `DB_USERNAME` and `DB_PASSWORD` at runtime. [application.properties](Backend/src/main/resources/application.properties)
+4. Run `mvn clean package -DskipTests` and start the backend with `java -jar target/student-app.jar`.
+5. In `Frontend/`, install Node.js and npm, run `npm ci` and `npm run build`, then serve `dist/` through Nginx. Configure the EC2 Nginx vhost to forward `/api/` to the backend on port 8080. The frontend already uses the relative `/api` URL in [userService.js](Frontend/src/api/userService.js).
+
+This section documents the intended AWS setup. Use fictional records in the demo.
+
 ## Run locally
 
 With Docker Compose installed, put `DB_PASSWORD` in your shell environment
