@@ -20,6 +20,18 @@ The browser loads the React frontend from Nginx on Ubuntu EC2. Nginx forwards `/
 
 This section documents the intended AWS setup. Use fictional records in the demo.
 
+## Local request flow
+
+```mermaid
+flowchart LR
+  Browser["Browser with React"] --> Nginx["Nginx frontend"]
+  Nginx -->|API requests| API["Spring Boot"]
+  API -->|Spring Data JPA| DB["MariaDB"]
+  DB --- Volume["Named Docker volume"]
+```
+
+Nginx serves the frontend and proxies API requests. Docker Compose runs the frontend, backend and database locally.
+
 ## Run locally
 
 With Docker Compose installed, put `DB_PASSWORD` in your shell environment
